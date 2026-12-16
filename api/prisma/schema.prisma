@@ -8,6 +8,13 @@ datasource db {
   url      = env("MONGOHQ_URL")
 }
 
+model ExamPlatformDeletion {
+  userId        String   @id @map("_id") @db.ObjectId
+  nextAttemptAt DateTime @default(now())
+
+  @@index([nextAttemptAt])
+}
+
 // USER COLLECTION ---------------------
 
 type File {

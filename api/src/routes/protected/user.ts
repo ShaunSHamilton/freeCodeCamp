@@ -14,6 +14,10 @@ import { trimTags } from '../../utils/validation.js';
 import { generateReportEmail } from '../../utils/email-templates.js';
 import { splitUser } from '../helpers/user-utils.js';
 import {
+  deleteUser,
+  startDeletionRetries
+} from '../helpers/exam-platform-deletion.js';
+import {
   normalizeChallenges,
   normalizeFlags,
   normalizeProfileUI,
@@ -82,6 +86,7 @@ export const userRoutes: FastifyPluginCallbackTypebox = (
   _options,
   done
 ) => {
+  startDeletionRetries(fastify);
   fastify.post(
     '/account/delete',
     {
@@ -89,28 +94,13 @@ export const userRoutes: FastifyPluginCallbackTypebox = (
     },
     async (req, reply) => {
       req.log.info({ audit: true }, 'User requested account deletion');
-      await fastify.prisma.userToken.deleteMany({
-        where: { userId: req.user!.id }
-      });
-      await fastify.prisma.msUsername.deleteMany({
-        where: { userId: req.user!.id }
-      });
-      await fastify.prisma.survey.deleteMany({
-        where: { userId: req.user!.id }
-      });
       try {
-        const userBeforeDelete = await fastify.prisma.user.findUnique({
-          where: { id: req.user!.id },
-          select: { isDonating: true }
-        });
-        if (userBeforeDelete?.isDonating) {
+        const deleted = await deleteUser(fastify, req.user!.id);
+        if (deleted.isDonating) {
           fastify.Sentry?.metrics?.count('account.deleted_while_donating', 1, {
             attributes: { endpoint: '/account/delete' }
           });
         }
-        await fastify.prisma.user.delete({
-          where: { id: req.user!.id }
-        });
         fastify.Sentry?.metrics?.count('account.deleted', 1, {
           attributes: { endpoint: '/account/delete' }
         });
@@ -150,27 +140,12 @@ export const userRoutes: FastifyPluginCallbackTypebox = (
 
       req.log.info({ audit: true }, 'User requested account deletion');
       try {
-        await fastify.prisma.userToken.deleteMany({
-          where: { userId: req.user.id }
-        });
-        await fastify.prisma.msUsername.deleteMany({
-          where: { userId: req.user.id }
-        });
-        await fastify.prisma.survey.deleteMany({
-          where: { userId: req.user.id }
-        });
-        const userBeforeDelete = await fastify.prisma.user.findUnique({
-          where: { id: req.user.id },
-          select: { isDonating: true }
-        });
-        if (userBeforeDelete?.isDonating) {
+        const deleted = await deleteUser(fastify, req.user.id);
+        if (deleted.isDonating) {
           fastify.Sentry?.metrics?.count('account.deleted_while_donating', 1, {
             attributes: { endpoint: '/users/:userId' }
           });
         }
-        await fastify.prisma.user.delete({
-          where: { id: req.user.id }
-        });
         fastify.Sentry?.metrics?.count('account.deleted', 1, {
           attributes: { endpoint: '/users/:userId' }
         });

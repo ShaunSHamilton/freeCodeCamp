@@ -282,6 +282,30 @@ export const GROWTHBOOK_FASTIFY_CLIENT_KEY =
 export const SOCRATES_API_KEY = process.env.SOCRATES_API_KEY;
 export const SOCRATES_ENDPOINT = process.env.SOCRATES_ENDPOINT;
 export const TPA_API_BEARER_TOKEN = process.env.TPA_API_BEARER_TOKEN;
+
+function examPlatformConfig() {
+  const { EXAM_PLATFORM_API_URL: origin, EXAM_PLATFORM_DELETION_TOKEN: token } =
+    process.env;
+  if (!origin && !token && _FREECODECAMP_NODE_ENV === 'development') return;
+  assert.ok(origin, 'EXAM_PLATFORM_API_URL is required');
+  assert.ok(
+    token && /^[a-f0-9]{64}$/i.test(token),
+    'EXAM_PLATFORM_DELETION_TOKEN must be 64 hex characters'
+  );
+  const url = new URL(origin);
+  assert.ok(
+    url.protocol === 'https:' ||
+      (_FREECODECAMP_NODE_ENV === 'development' && url.protocol === 'http:'),
+    'EXAM_PLATFORM_API_URL requires HTTPS outside development'
+  );
+  assert.ok(
+    url.origin === origin.replace(/\/$/, ''),
+    'EXAM_PLATFORM_API_URL must be an origin'
+  );
+  return { endpoint: new URL('/auth/fcc/candidate', url).href, token };
+}
+
+export const EXAM_PLATFORM = examPlatformConfig();
 /** Server grace timeout before force closing in-flight requests. */
 export const FCC_DRAIN_TIMEOUT_MS = parseWith(
   'FCC_DRAIN_TIMEOUT_MS',

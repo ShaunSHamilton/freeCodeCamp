@@ -50,6 +50,7 @@ vi.mock('../../utils/env', async () => {
     );
   return {
     ...actualEnv,
+    EXAM_PLATFORM: undefined,
     get DEPLOYMENT_ENV() {
       return mockDeploymentEnv;
     },

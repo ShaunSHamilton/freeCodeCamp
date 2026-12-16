@@ -284,6 +284,8 @@ jobs:
               \"API_LOCATION\"
               \"SOCRATES_API_KEY\"
               \"SOCRATES_ENDPOINT\"
+              \"EXAM_PLATFORM_API_URL\"
+              \"EXAM_PLATFORM_DELETION_TOKEN\"
               \"STRIPE_SECRET_KEY\"
               \"PAYPAL_API_URL\"
               \"PAYPAL_CLIENT_ID\"
